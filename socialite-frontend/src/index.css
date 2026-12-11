@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #FAFAF8;
+    color: #1A1A1A;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .dark body {
+    background-color: #141414;
+    color: #F0EDEA;
+  }
+}
+
+/* Custom Scrollbar - Warm minimal look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #D6D2CC;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #333333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #E8634A;
+}
+
+/* Base transitions */
+* {
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid #E8634A;
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars for stories and carousels */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Card and surface utility classes */
+.card-base {
+  background-color: #FFFFFF;
+  border: 1px solid #E8E4DF;
+  border-radius: 1rem;
+}
+.dark .card-base {
+  background-color: #1E1E1E;
+  border-color: #2E2E2E;
+}
+
+.card-raised {
+  background-color: #F5F3F0;
+  border: 1px solid #E8E4DF;
+  border-radius: 1rem;
+}
+.dark .card-raised {
+  background-color: #262626;
+  border-color: #383838;
+}
+
+/* Shimmer Loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F0EDE8 25%,
+    #E4E0D8 50%,
+    #F0EDE8 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.dark .animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    #242424 25%,
+    #303030 50%,
+    #242424 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
