@@ -115,10 +115,10 @@ const Navigation = ({ user }) => {
             className="w-full flex items-center justify-center lg:justify-start px-2 py-1.5 rounded-xl hover:bg-[#F5F3F0] dark:hover:bg-[#262626] transition-colors min-h-[44px]"
           >
             <span className="lg:hidden">
-              <BrandLogo layout="mark" size="md" />
+              <BrandLogo layout="icon" variant="auto" size="md" />
             </span>
             <span className="hidden lg:inline-flex">
-              <BrandLogo layout="full" size="md" />
+              <BrandLogo layout="horizontal" variant="auto" size="md" />
             </span>
           </button>
 
@@ -235,7 +235,7 @@ const Navigation = ({ user }) => {
             aria-label="Socialite Home"
             className="flex items-center min-h-[44px]"
           >
-            <BrandLogo layout="full" size="sm" />
+            <BrandLogo layout="horizontal" variant="auto" size="sm" />
           </button>
 
           <div className="flex items-center gap-1">

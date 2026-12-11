@@ -192,7 +192,7 @@ const LoginPage = ({ onSwitchToSignup }) => {
       <div className="w-full max-w-md">
         <div className="card-base p-8 md:p-10 mb-4 shadow-xl">
           <div className="text-center mb-8 flex flex-col items-center">
-            <BrandLogo layout="full" size="lg" className="mb-3" />
+            <BrandLogo layout="stacked" variant="auto" size="lg" showTagline className="mb-3" />
             <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
               Sign in to see moments from your circle
             </p>
@@ -310,7 +310,7 @@ const SignupPage = ({ onSwitchToLogin }) => {
       <div className="w-full max-w-md">
         <div className="card-base p-8 md:p-10 mb-4 shadow-xl">
           <div className="text-center mb-6 flex flex-col items-center">
-            <BrandLogo layout="full" size="lg" className="mb-3" />
+            <BrandLogo layout="stacked" variant="auto" size="lg" showTagline className="mb-3" />
             <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
               Join to connect, share moments, and explore stories.
             </p>

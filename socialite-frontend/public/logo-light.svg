@@ -1,0 +1,11 @@
+<svg width="240" height="64" viewBox="0 0 240 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(8 4) scale(0.56)">
+    
+  <path d="M 77.33 25.6 A 38 38 0 1 1 17.09 33" stroke="#D1533B" stroke-width="6.4" stroke-linecap="round" fill="none"/>
+  <circle cx="77.33" cy="25.6" r="5.2" fill="#D1533B"/>
+  <path d="M 32.68 69.32 A 24.5 24.5 0 1 1 74.5 52" stroke="#D1533B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M 50 39.5 Q 52.4 49.8 63.8 52 Q 52.4 54.2 50 64.5 Q 47.6 54.2 36.2 52 Q 47.6 49.8 50 39.5 Z" fill="#D1533B"/>
+
+  </g>
+  <text x="72" y="42" fill="#1A1A1A" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.8">socialite</text>
+</svg>
