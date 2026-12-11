@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Socialite Design System Tokens (60-30-10 Palette)
+ * - 60% Neutral Surface: Light #FAFAF8 / Card #FFFFFF | Dark #141414 / Card #1E1E1E
+ * - 30% Calm Secondary: Slate-Indigo (#475569 / #94A3B8)
+ * - 10% Accent: Coral (#D1533B buttons >= 4.5:1 AA, #E8634A marks) & Heart Red (#E53E3E)
+ */
+
 @layer base {
   body {
     background-color: #FAFAF8;
@@ -47,6 +54,16 @@
 *:focus-visible {
   outline: 2px solid #E8634A;
   outline-offset: 2px;
+}
+
+/* Honor OS reduced-motion accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Hide scrollbars for stories and carousels */

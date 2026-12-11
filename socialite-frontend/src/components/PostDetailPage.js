@@ -63,12 +63,22 @@ const PostDetailPage = () => {
   const handleLike = async () => {
     if (isLiking || !post) return;
     setIsLiking(true);
+    const snapshot = post;
+    const alreadyLiked = post.likes?.some(
+      (id) => id === currentUserId || id?._id === currentUserId
+    );
+    setPost((prev) => ({
+      ...prev,
+      likes: alreadyLiked
+        ? (prev.likes || []).filter((id) => (id?._id || id) !== currentUserId)
+        : [...(prev.likes || []), currentUserId],
+    }));
+
     try {
-      const response = await axios.post(`/posts/${post._id}/like`);
-      const updatedPost = response.data.post;
-      setPost((prev) => ({ ...prev, likes: updatedPost.likes }));
+      await axios.post(`/posts/${post._id}/like`);
     } catch (err) {
       console.error('Like error:', err);
+      setPost(snapshot);
       toast.error('Could not update like');
     } finally {
       setTimeout(() => setIsLiking(false), 200);
@@ -221,12 +231,13 @@ const PostDetailPage = () => {
               <p className="font-bold text-xs text-[#1A1A1A] dark:text-[#F0EDEA]">
                 {displayPost?.author?.username}
               </p>
-              <p className="text-[11px] text-[#6B6560] dark:text-[#9B9590]">
+              <p className="text-[11px] text-[#5C5752] dark:text-[#A8A29E]">
                 {displayPost?.createdAt
                   ? formatDistanceToNow(new Date(displayPost.createdAt), {
                       addSuffix: true,
                     })
                   : ''}
+                {displayPost?.location ? ` · ${displayPost.location}` : ''}
               </p>
             </div>
           </button>
@@ -237,7 +248,7 @@ const PostDetailPage = () => {
           <div className="relative bg-black/5 dark:bg-black/30 aspect-square max-h-[500px] flex items-center justify-center overflow-hidden">
             <LazyImage
               src={mediaUrl(displayPost.imageUrl)}
-              alt="Post content"
+              alt={`${displayPost?.author?.username || 'User'}'s post image`}
               className="w-full h-full object-contain"
             />
           </div>
@@ -385,9 +396,17 @@ const PostDetailPage = () => {
                       onClick={() =>
                         handleNavigateToProfile(comment.user?.username)
                       }
-                      className="w-6 h-6 rounded-full bg-coral-100 dark:bg-coral-900/40 text-coral-600 dark:text-coral-400 flex items-center justify-center text-[10px] font-bold flex-shrink-0 border border-coral-200 dark:border-coral-800"
+                      className="w-6 h-6 rounded-full bg-coral-100 dark:bg-coral-900/40 text-coral-600 dark:text-coral-400 flex items-center justify-center text-[10px] font-bold flex-shrink-0 border border-coral-200 dark:border-coral-800 overflow-hidden"
                     >
-                      {comment.user?.username?.[0]?.toUpperCase() || 'U'}
+                      {comment.user?.profilePic ? (
+                        <img
+                          src={mediaUrl(comment.user.profilePic)}
+                          alt={comment.user.username}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        comment.user?.username?.[0]?.toUpperCase() || 'U'
+                      )}
                     </button>
                     <div className="min-w-0 flex-1">
                       <button

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { X, Upload, Loader2, Image } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axios from '../utils/axios';
@@ -11,6 +11,14 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
   const [caption, setCaption] = useState('');
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
@@ -56,7 +64,7 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
         caption: caption.trim()
       });
 
-      toast.success('Story shared! Visible for 24 hours 🕒');
+      toast.success('Story shared! Visible for 24 hours');
       if (onStoryCreated) onStoryCreated();
       onClose();
     } catch (err) {
@@ -68,15 +76,21 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Add to Story"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+    >
       <div className="card-base max-w-md w-full overflow-hidden shadow-2xl">
         <div className="p-4 border-b border-[#E8E4DF] dark:border-[#2E2E2E] flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#1A1A1A] dark:text-[#F0EDEA]">
+          <h2 className="text-xl font-serif italic text-[#1A1A1A] dark:text-[#F0EDEA]">
             Add to Story
           </h2>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#6B6560] dark:text-[#9B9590] hover:bg-[#F5F3F0] dark:hover:bg-[#262626]"
+            aria-label="Close Add to Story dialog"
+            className="p-2 rounded-lg text-[#5C5752] dark:text-[#A8A29E] hover:bg-[#F5F3F0] dark:hover:bg-[#262626] min-w-[44px] min-h-[44px] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,7 +99,7 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
         <div className="p-6 space-y-4">
           {/* File picker / preview */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6B6560] dark:text-[#9B9590] mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C5752] dark:text-[#A8A29E] mb-2">
               Story Image
             </label>
 
@@ -98,13 +112,14 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
                 />
                 <button
                   type="button"
+                  aria-label="Remove story image"
                   onClick={() => {
                     setSelectedFile(null);
                     setPreviewUrl('');
                     setImageUrl('');
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
-                  className="absolute top-2 right-2 p-1 bg-black/60 text-white rounded-full hover:bg-black/80"
+                  className="absolute top-2 right-2 p-2 bg-black/65 text-white rounded-full hover:bg-black/85 min-w-[40px] min-h-[40px] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -112,15 +127,20 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
             ) : (
               <div
                 onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+                }}
                 className="border-2 border-dashed border-[#D6D2CC] dark:border-[#383838] hover:border-coral-500 rounded-xl p-6 text-center cursor-pointer bg-[#FAFAF8] dark:bg-[#1A1A1A]"
               >
-                <div className="w-10 h-10 mx-auto rounded-full bg-coral-50 dark:bg-coral-950/50 text-coral-500 flex items-center justify-center mb-2">
+                <div className="w-10 h-10 mx-auto rounded-full bg-coral-50 dark:bg-coral-950/50 text-coral-600 dark:text-coral-400 flex items-center justify-center mb-2">
                   <Upload className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#F0EDEA]">
                   Upload photo
                 </p>
-                <p className="text-xs text-[#6B6560] dark:text-[#9B9590] mt-0.5">
+                <p className="text-xs text-[#5C5752] dark:text-[#A8A29E] mt-0.5">
                   Tap to browse image
                 </p>
               </div>
@@ -137,32 +157,34 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
 
           {!previewUrl && (
             <div>
-              <label className="block text-xs text-[#6B6560] dark:text-[#9B9590] mb-1">
+              <label htmlFor="story-image-url" className="block text-xs text-[#5C5752] dark:text-[#A8A29E] mb-1">
                 Or image link:
               </label>
               <div className="relative">
                 <input
-                  type="text"
+                  id="story-image-url"
+                  type="url"
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-lg text-xs text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] focus:outline-none focus:border-coral-500"
+                  placeholder="https://…"
+                  className="w-full px-3 py-2 bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-lg text-xs text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] focus:outline-none focus:border-coral-500 min-h-[44px]"
                 />
-                <Image className="absolute right-2.5 top-2.5 w-4 h-4 text-[#9B9590]" />
+                <Image className="absolute right-2.5 top-3 w-4 h-4 text-[#5C5752] dark:text-[#A8A29E]" />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6B6560] dark:text-[#9B9590] mb-2">
+            <label htmlFor="story-caption" className="block text-xs font-semibold uppercase tracking-wider text-[#5C5752] dark:text-[#A8A29E] mb-2">
               Caption (Optional)
             </label>
             <input
+              id="story-caption"
               type="text"
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder="Add a quick note..."
-              className="w-full px-3 py-2 bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-lg text-xs text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] focus:outline-none focus:border-coral-500"
+              placeholder="Add a quick note…"
+              className="w-full px-3 py-2 bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-lg text-xs text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] focus:outline-none focus:border-coral-500 min-h-[44px]"
             />
           </div>
 
@@ -170,7 +192,7 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-[#6B6560] dark:text-[#9B9590] hover:bg-[#F5F3F0] dark:hover:bg-[#262626]"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-[#5C5752] dark:text-[#A8A29E] hover:bg-[#F5F3F0] dark:hover:bg-[#262626] min-h-[44px]"
             >
               Cancel
             </button>
@@ -178,12 +200,12 @@ const CreateStoryModal = ({ onClose, onStoryCreated }) => {
               type="button"
               onClick={handleCreate}
               disabled={uploading}
-              className="px-5 py-2 bg-coral-500 hover:bg-coral-600 disabled:opacity-50 text-white rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5"
+              className="px-5 py-2 bg-coral-600 hover:bg-coral-700 disabled:opacity-50 text-white rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 min-h-[44px]"
             >
               {uploading ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Sharing...</span>
+                  <span>Sharing…</span>
                 </>
               ) : (
                 <span>Post to Story</span>

@@ -14,6 +14,11 @@ const postSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  location: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   hashtags: [{
     type: String,
     lowercase: true

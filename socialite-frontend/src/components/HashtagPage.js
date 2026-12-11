@@ -34,8 +34,8 @@ const HashtagPage = () => {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-16 text-center">
-        <div className="w-8 h-8 border-2 border-coral-500 border-t-transparent rounded-full animate-spin mx-auto" />
+      <div className="max-w-5xl mx-auto px-4 py-16 text-center">
+        <div className="w-8 h-8 border-2 border-coral-600 border-t-transparent rounded-full animate-spin mx-auto" />
       </div>
     );
   }
@@ -44,13 +44,13 @@ const HashtagPage = () => {
     <div className="max-w-5xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="card-base p-8 text-center mb-8 shadow-sm">
-        <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-coral-50 dark:bg-coral-950/40 border border-coral-200 dark:border-coral-800/40 flex items-center justify-center text-coral-500">
+        <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-coral-50 dark:bg-coral-950/40 border border-coral-200 dark:border-coral-800/40 flex items-center justify-center text-coral-600 dark:text-coral-400">
           <Hash className="w-8 h-8" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-[#F0EDEA] mb-1">
+        <h1 className="text-3xl font-serif italic text-[#1A1A1A] dark:text-[#F0EDEA] mb-1">
           #{tag}
         </h1>
-        <p className="text-xs text-[#6B6560] dark:text-[#9B9590]">
+        <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
           {postsCount} {postsCount === 1 ? 'post' : 'posts'} tagged with #{tag}
         </p>
       </div>
@@ -59,10 +59,12 @@ const HashtagPage = () => {
       {posts.length === 0 ? (
         <div className="card-base p-12 text-center">
           <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#F0EDEA]">No posts found</p>
-          <p className="text-xs text-[#6B6560] dark:text-[#9B9590] mt-1">Be the first to create a post using #{tag}</p>
+          <p className="text-xs text-[#5C5752] dark:text-[#A8A29E] mt-1">
+            Be the first to create a post using #{tag}
+          </p>
           <button
             onClick={() => navigate('/create')}
-            className="mt-4 px-4 py-2 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-xs font-semibold"
+            className="mt-4 px-5 py-2.5 bg-coral-600 hover:bg-coral-700 text-white rounded-xl text-xs font-semibold min-h-[44px]"
           >
             Create Post
           </button>
@@ -70,15 +72,17 @@ const HashtagPage = () => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
           {posts.map((post) => (
-            <div
+            <button
               key={post._id}
-              onClick={() => post.author?.username && navigate(`/profile/${post.author.username}`)}
-              className="relative aspect-square card-base overflow-hidden group cursor-pointer"
+              type="button"
+              onClick={() => navigate(`/post/${post._id}`)}
+              aria-label={`View post by ${post.author?.username || 'creator'}`}
+              className="relative aspect-square card-base overflow-hidden group cursor-pointer text-left"
             >
               {post.imageUrl ? (
                 <img
                   src={mediaUrl(post.imageUrl)}
-                  alt={post.caption || 'Tagged post'}
+                  alt={post.caption || `Post tagged #${tag}`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
@@ -97,7 +101,7 @@ const HashtagPage = () => {
                   {post.comments?.length || 0}
                 </span>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}

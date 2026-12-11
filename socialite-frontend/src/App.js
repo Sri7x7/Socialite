@@ -1,40 +1,42 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { PlusSquare } from 'lucide-react';
-import { Toaster, toast } from 'react-hot-toast';
-
-// Import enhanced axios
+import { Toaster } from 'react-hot-toast';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import axios from './utils/axios';
-
-// Import theme
 import { ThemeProvider } from './utils/theme';
+import { usePrefersReducedMotion } from './utils/hooks';
 
-// Import components
+// Components
 import Navigation from './components/Navigation';
 import HomePage from './components/HomePage';
 import ProfilePage from './components/ProfilePage';
+import HashtagPage from './components/HashtagPage';
+import ReelsPage from './components/ReelsPage';
 import MessagesPage from './components/MessagesPage';
 import NotificationsPage from './components/NotificationsPage';
 import SettingsPage from './components/SettingsPage';
+import AdvancedSettingsPage from './components/AdvancedSettingsPage';
 import SearchPage from './components/SearchPage';
 import CreatePage from './components/CreatePage';
 import ExplorePage from './components/ExplorePage';
-import HashtagPage from './components/HashtagPage';
 import SavedPostsPage from './components/SavedPostsPage';
-import ReelsPage from './components/ReelsPage';
-import CreateReelModal from './components/CreateReelModal';
-import AdvancedSettingsPage from './components/AdvancedSettingsPage';
 import PostDetailPage from './components/PostDetailPage';
-
-// Import common components
+import CreateReelModal from './components/CreateReelModal';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import BrandLogo from './components/common/BrandLogo';
+import SplashScreen from './components/common/SplashScreen';
 
 // Auth Context
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
   return context;
 };
 
@@ -65,21 +67,21 @@ const AuthProvider = ({ children }) => {
         email,
         password
       });
-      
+
       const { token: userToken, user: userData } = response.data;
       localStorage.setItem('token', userToken);
       setToken(userToken);
       setUser(normaliseUser(userData));
       setIsLoading(false);
-      toast.success('Welcome back! 👋');
+      toast.success('Welcome back!');
       return { success: true };
     } catch (error) {
       setIsLoading(false);
       const message = error.message || 'Login failed';
       toast.error(message);
-      return { 
-        success: false, 
-        message 
+      return {
+        success: false,
+        message
       };
     }
   };
@@ -93,21 +95,21 @@ const AuthProvider = ({ children }) => {
         username,
         password
       });
-      
+
       const { token: userToken, user: userData } = response.data;
       localStorage.setItem('token', userToken);
       setToken(userToken);
       setUser(normaliseUser(userData));
       setIsLoading(false);
-      toast.success('Account created! Welcome to Socialite ✨');
+      toast.success('Account created! Welcome to Socialite');
       return { success: true };
     } catch (error) {
       setIsLoading(false);
       const message = error.message || 'Signup failed';
       toast.error(message);
-      return { 
-        success: false, 
-        message 
+      return {
+        success: false,
+        message
       };
     }
   };
@@ -116,11 +118,11 @@ const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     setToken(null);
     setUser(null);
-    toast('See you soon! 👋');
+    toast('See you soon!');
   };
 
   const updateUser = (updatedUser) => {
-    setUser(prev => ({ ...prev, ...updatedUser }));
+    setUser(prev => normaliseUser({ ...prev, ...updatedUser }));
   };
 
   useEffect(() => {
@@ -137,8 +139,11 @@ const AuthProvider = ({ children }) => {
         } finally {
           setIsBootstrapping(false);
         }
+      } else {
+        setIsBootstrapping(false);
       }
     };
+
     verifyToken();
   }, [token]);
 
@@ -149,6 +154,14 @@ const AuthProvider = ({ children }) => {
   );
 };
 
+// Validation input helper
+const getValidationBorder = (value, isValid) => {
+  if (!value) return 'border-[#E8E4DF] dark:border-[#383838] focus:border-coral-500';
+  return isValid
+    ? 'border-emerald-600/70 dark:border-emerald-500/70 focus:border-emerald-600'
+    : 'border-red-500/80 dark:border-red-400/80 focus:border-red-500';
+};
+
 // Modern Login Component
 const LoginPage = ({ onSwitchToSignup }) => {
   const [email, setEmail] = useState('');
@@ -156,10 +169,13 @@ const LoginPage = ({ onSwitchToSignup }) => {
   const [error, setError] = useState('');
   const { login, isLoading } = useAuth();
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isPasswordValid = password.length >= 6;
+
   const handleSubmit = async (e) => {
     e?.preventDefault();
     setError('');
-    
+
     if (!email || !password) {
       setError('Please fill in all fields');
       return;
@@ -175,41 +191,43 @@ const LoginPage = ({ onSwitchToSignup }) => {
     <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#141414] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="card-base p-8 md:p-10 mb-4 shadow-xl">
-          <div className="text-center mb-8">
-            <h1 className="text-5xl font-serif italic text-coral-500 mb-2">
-              Socialite
-            </h1>
-            <p className="text-xs text-[#6B6560] dark:text-[#9B9590]">
+          <div className="text-center mb-8 flex flex-col items-center">
+            <BrandLogo layout="full" size="lg" className="mb-3" />
+            <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
               Sign in to see moments from your circle
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
+              <label htmlFor="login-email" className="sr-only">Email address</label>
               <input
+                id="login-email"
                 type="email"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(email, isEmailValid)}`}
                 required
               />
             </div>
             <div>
+              <label htmlFor="login-password" className="sr-only">Password</label>
               <input
+                id="login-password"
                 type="password"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
-                className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(password, isPasswordValid)}`}
                 required
               />
             </div>
-            
+
             {error && (
-              <p className="text-red-500 text-xs text-center py-1">
+              <p role="alert" className="text-red-600 dark:text-red-400 text-xs text-center py-1 font-medium">
                 {error}
               </p>
             )}
@@ -217,35 +235,23 @@ const LoginPage = ({ onSwitchToSignup }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-coral-500 hover:bg-coral-600 text-white font-semibold py-3 rounded-xl text-xs disabled:opacity-50 disabled:cursor-not-allowed mt-2 transition-colors shadow-sm"
+              className="w-full bg-coral-600 hover:bg-coral-700 text-white font-semibold py-3 rounded-xl text-xs disabled:opacity-50 disabled:cursor-not-allowed mt-2 transition-colors shadow-sm min-h-[44px]"
             >
-              {isLoading ? 'Signing in...' : 'Sign In'}
+              {isLoading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 
-          <div className="flex items-center my-6">
-            <div className="flex-1 border-t border-[#E8E4DF] dark:border-[#2E2E2E]"></div>
-            <span className="px-3 text-[#9B9590] text-[10px] font-bold uppercase tracking-wider">or</span>
-            <div className="flex-1 border-t border-[#E8E4DF] dark:border-[#2E2E2E]"></div>
-          </div>
-
-          <div className="text-center" title="Password reset coming soon in a future update">
-            <button
-              type="button"
-              disabled
-              className="text-xs text-[#9B9590] hover:text-coral-500 cursor-not-allowed transition-colors"
-            >
-              Forgot password? (Coming soon)
-            </button>
-          </div>
+          <p className="text-[11px] text-[#5C5752] dark:text-[#A8A29E] text-center mt-5">
+            Update your password anytime from Settings once signed in.
+          </p>
         </div>
 
         <div className="card-base p-5 text-center shadow-sm">
-          <p className="text-xs text-[#6B6560] dark:text-[#9B9590]">
-            Don't have an account?{' '}
+          <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
+            Don&apos;t have an account?{' '}
             <button
               onClick={onSwitchToSignup}
-              className="text-coral-500 font-semibold hover:underline"
+              className="text-coral-600 dark:text-coral-400 font-semibold hover:underline"
             >
               Sign up
             </button>
@@ -253,7 +259,7 @@ const LoginPage = ({ onSwitchToSignup }) => {
         </div>
 
         <div className="text-center mt-6">
-          <p className="text-[11px] text-[#9B9590]">© 2025 Socialite Platform</p>
+          <p className="text-[11px] text-[#5C5752] dark:text-[#A8A29E]">© 2026 Socialite</p>
         </div>
       </div>
     </div>
@@ -269,16 +275,26 @@ const SignupPage = ({ onSwitchToLogin }) => {
   const [error, setError] = useState('');
   const { signup, isLoading } = useAuth();
 
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isFullNameValid = fullName.trim().length >= 2;
+  const isUsernameValid = /^[a-zA-Z0-9_]{3,30}$/.test(username);
+  const isPasswordValid = password.length >= 6;
+
   const handleSubmit = async (e) => {
     e?.preventDefault();
     setError('');
-    
+
     if (!email || !fullName || !username || !password) {
       setError('Please fill in all fields');
       return;
     }
 
-    if (password.length < 6) {
+    if (!isUsernameValid) {
+      setError('Username must be 3–30 letters, numbers, or underscores');
+      return;
+    }
+
+    if (!isPasswordValid) {
       setError('Password must be at least 6 characters');
       return;
     }
@@ -293,79 +309,89 @@ const SignupPage = ({ onSwitchToLogin }) => {
     <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#141414] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="card-base p-8 md:p-10 mb-4 shadow-xl">
-          <div className="text-center mb-6">
-            <h1 className="text-5xl font-serif italic text-coral-500 mb-2">
-              Socialite
-            </h1>
-            <p className="text-xs text-[#6B6560] dark:text-[#9B9590]">
-              Sign up to connect, share moments, and explore stories.
+          <div className="text-center mb-6 flex flex-col items-center">
+            <BrandLogo layout="full" size="lg" className="mb-3" />
+            <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
+              Join to connect, share moments, and explore stories.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <input
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isLoading}
-              className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Full Name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              disabled={isLoading}
-              className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={isLoading}
-              className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
-              required
-            />
-            <input
-              type="password"
-              placeholder="Password (minimum 6 characters)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              className="w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border border-[#E8E4DF] dark:border-[#383838] rounded-xl focus:outline-none focus:border-coral-500 text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#9B9590] disabled:opacity-50 transition-colors"
-              required
-            />
-            
+          <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+            <div>
+              <label htmlFor="signup-email" className="sr-only">Email address</label>
+              <input
+                id="signup-email"
+                type="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(email, isEmailValid)}`}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-fullname" className="sr-only">Full Name</label>
+              <input
+                id="signup-fullname"
+                type="text"
+                placeholder="Full Name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                disabled={isLoading}
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(fullName, isFullNameValid)}`}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-username" className="sr-only">Username</label>
+              <input
+                id="signup-username"
+                type="text"
+                placeholder="Username (letters, numbers, _)"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                disabled={isLoading}
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(username, isUsernameValid)}`}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="signup-password" className="sr-only">Password</label>
+              <input
+                id="signup-password"
+                type="password"
+                placeholder="Password (minimum 6 characters)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                className={`w-full px-4 py-3 text-xs bg-[#F5F3F0] dark:bg-[#262626] border rounded-xl focus:outline-none text-[#1A1A1A] dark:text-[#F0EDEA] placeholder-[#76706A] disabled:opacity-50 transition-colors min-h-[44px] ${getValidationBorder(password, isPasswordValid)}`}
+                required
+              />
+            </div>
+
             {error && (
-              <p className="text-red-500 text-xs text-center py-1">
+              <p role="alert" className="text-red-600 dark:text-red-400 text-xs text-center py-1 font-medium">
                 {error}
               </p>
             )}
 
-            <p className="text-[11px] text-[#9B9590] text-center py-1">
-              By joining, you agree to our Terms and Privacy Guidelines.
-            </p>
-
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-coral-500 hover:bg-coral-600 text-white font-semibold py-3 rounded-xl text-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+              className="w-full bg-coral-600 hover:bg-coral-700 text-white font-semibold py-3 rounded-xl text-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm min-h-[44px]"
             >
-              {isLoading ? 'Creating account...' : 'Create Account'}
+              {isLoading ? 'Creating account…' : 'Create Account'}
             </button>
           </form>
         </div>
 
         <div className="card-base p-5 text-center shadow-sm">
-          <p className="text-xs text-[#6B6560] dark:text-[#9B9590]">
+          <p className="text-xs text-[#5C5752] dark:text-[#A8A29E]">
             Already have an account?{' '}
             <button
               onClick={onSwitchToLogin}
-              className="text-coral-500 font-semibold hover:underline"
+              className="text-coral-600 dark:text-coral-400 font-semibold hover:underline"
             >
               Log in
             </button>
@@ -373,53 +399,80 @@ const SignupPage = ({ onSwitchToLogin }) => {
         </div>
 
         <div className="text-center mt-6">
-          <p className="text-[11px] text-[#9B9590]">© 2025 Socialite Platform</p>
+          <p className="text-[11px] text-[#5C5752] dark:text-[#A8A29E]">© 2026 Socialite</p>
         </div>
       </div>
     </div>
   );
 };
 
-// Main App with Real Client-Side React Router
+// Main App with Real Client-Side React Router & Consistent Left Rail / Bottom Bar Layout
 const MainApp = () => {
   const [showCreateReel, setShowCreateReel] = useState(false);
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const reducedMotion = usePrefersReducedMotion();
+
+  const isReels = location.pathname === '/reels';
+  const isCreate = location.pathname === '/create';
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#141414] text-[#1A1A1A] dark:text-[#F0EDEA] pb-16 md:pb-0">
+    <div className="min-h-screen bg-[#FAFAF8] dark:bg-[#141414] text-[#1A1A1A] dark:text-[#F0EDEA] md:flex">
       <Navigation user={user} />
-      
-      <main>
-        <ErrorBoundary>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/profile/:username" element={<ProfilePage />} />
-            <Route path="/hashtag/:tag" element={<HashtagPage />} />
-            <Route path="/reels" element={<ReelsPage />} />
-            <Route path="/messages" element={<MessagesPage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/settings/advanced" element={<AdvancedSettingsPage />} />
-            <Route path="/search" element={<SearchPage />} />
-            <Route path="/create" element={<CreatePage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/saved" element={<SavedPostsPage />} />
-            <Route path="/post/:postId" element={<PostDetailPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </ErrorBoundary>
-      </main>
 
-      {/* Floating Create Reel Button when viewing /reels */}
-      {location.pathname === '/reels' && (
+      <div className="flex-1 min-w-0 pb-20 md:pb-6">
+        <main className="min-h-screen">
+          <ErrorBoundary>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.16, ease: 'easeOut' }}
+              >
+                <Routes location={location}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/profile/:username" element={<ProfilePage />} />
+                  <Route path="/hashtag/:tag" element={<HashtagPage />} />
+                  <Route path="/reels" element={<ReelsPage />} />
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/notifications" element={<NotificationsPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/settings/advanced" element={<AdvancedSettingsPage />} />
+                  <Route path="/search" element={<SearchPage />} />
+                  <Route path="/create" element={<CreatePage />} />
+                  <Route path="/explore" element={<ExplorePage />} />
+                  <Route path="/saved" element={<SavedPostsPage />} />
+                  <Route path="/post/:postId" element={<PostDetailPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </motion.div>
+            </AnimatePresence>
+          </ErrorBoundary>
+        </main>
+      </div>
+
+      {/* Floating Create Action Button on mobile (outside /create) & Create Reel FAB on /reels */}
+      {isReels ? (
         <button
           onClick={() => setShowCreateReel(true)}
-          className="fixed bottom-20 md:bottom-8 right-8 w-13 h-13 bg-coral-500 hover:bg-coral-600 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95 z-40 p-3"
+          aria-label="Create Reel"
+          className="fixed bottom-20 md:bottom-8 right-6 w-12 h-12 bg-coral-600 hover:bg-coral-700 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95 z-40"
           title="Create Reel"
         >
-          <PlusSquare className="w-6 h-6" />
+          <Plus className="w-6 h-6" />
+        </button>
+      ) : !isCreate && (
+        <button
+          onClick={() => navigate('/create')}
+          aria-label="Create Post"
+          className="md:hidden fixed bottom-20 right-4 w-12 h-12 bg-coral-600 hover:bg-coral-700 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 active:scale-95 z-40"
+          title="Create Post"
+        >
+          <Plus className="w-6 h-6" />
         </button>
       )}
 
@@ -431,7 +484,7 @@ const MainApp = () => {
   );
 };
 
-// Root App Component
+// Root App Component with Launch Splash
 const App = () => {
   const [authView, setAuthView] = useState('login');
 
@@ -441,7 +494,7 @@ const App = () => {
         <AuthProvider>
           <BrowserRouter>
             <AuthRouter authView={authView} setAuthView={setAuthView} />
-            <Toaster 
+            <Toaster
               position="top-center"
               toastOptions={{
                 duration: 3000,
@@ -461,16 +514,28 @@ const App = () => {
   );
 };
 
-const FullScreenSpinner = () => (
-  <div className="fixed inset-0 bg-[#FAFAF8] dark:bg-[#141414] flex items-center justify-center z-50">
-    <div className="w-10 h-10 border-2 border-coral-500 border-t-transparent rounded-full animate-spin" />
-  </div>
-);
-
 const AuthRouter = ({ authView, setAuthView }) => {
   const { user, isBootstrapping } = useAuth();
+  const reducedMotion = usePrefersReducedMotion();
+  const [splashDone, setSplashDone] = useState(() => {
+    if (process.env.NODE_ENV === 'test') return true;
+    return false;
+  });
 
-  if (isBootstrapping) return <FullScreenSpinner />;
+  useEffect(() => {
+    if (splashDone) return;
+    const duration = reducedMotion ? 200 : 1000;
+    const timer = setTimeout(() => setSplashDone(true), duration);
+    return () => clearTimeout(timer);
+  }, [splashDone, reducedMotion]);
+
+  if (isBootstrapping || !splashDone) {
+    return (
+      <SplashScreen
+        statusText={isBootstrapping ? 'Restoring your session…' : 'Warming up Socialite…'}
+      />
+    );
+  }
 
   if (user) {
     return <MainApp />;

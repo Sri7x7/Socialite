@@ -72,7 +72,7 @@ router.get('/', authMiddleware, paginationValidator, async (req, res) => {
 // Create a post
 router.post('/', authMiddleware, createPostLimiter, createPostValidator, async (req, res) => {
   try {
-    const { caption, imageUrl } = req.body;
+    const { caption, imageUrl, location } = req.body;
 
     if (!caption && !imageUrl) {
       return res.status(400).json({ 
@@ -110,6 +110,7 @@ router.post('/', authMiddleware, createPostLimiter, createPostValidator, async (
       author: req.userId,
       caption,
       imageUrl: imageUrl || '',
+      location: location ? String(location).trim().slice(0, 120) : '',
       hashtags: [...new Set(hashtags)],
       mentions: mentionedUsers.map(u => u._id)
     });

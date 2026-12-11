@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -6,19 +6,17 @@ import axios from '../utils/axios';
 import { useAuth } from '../App';
 import { parseText } from '../utils/textParser';
 import { mediaUrl } from '../utils/media';
+import CreateReelModal from './CreateReelModal';
 
 const ReelsPage = () => {
   const [reels, setReels] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchReels();
-  }, []);
-
-  const fetchReels = async () => {
+  const fetchReels = useCallback(async () => {
     try {
       const response = await axios.get('/reels');
       setReels(response.data.reels || []);
@@ -28,7 +26,11 @@ const ReelsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchReels();
+  }, [fetchReels]);
 
   const handleScroll = (e) => {
     const scrollPosition = e.target.scrollTop;
@@ -50,18 +52,24 @@ const ReelsPage = () => {
 
   if (reels.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-60px)] bg-black text-white px-4 text-center">
-        <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4 text-coral-500">
+      <div className="flex flex-col items-center justify-center h-[calc(100vh-64px)] md:h-screen bg-[#141414] text-white px-4 text-center">
+        <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4 text-coral-400">
           <Play className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold mb-1">No Reels Shared Yet</h2>
-        <p className="text-xs text-gray-400 mb-6">Create the first vertical video reel for the community!</p>
+        <h1 className="text-3xl font-serif italic mb-1">No Reels Shared Yet</h1>
+        <p className="text-xs text-[#A8A29E] mb-6">Create the first vertical video reel for the community!</p>
         <button
-          onClick={() => navigate('/create')}
-          className="px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-xs font-semibold transition-colors"
+          onClick={() => setShowCreateModal(true)}
+          className="px-5 py-2.5 bg-coral-600 hover:bg-coral-700 text-white rounded-xl text-xs font-semibold transition-colors min-h-[44px]"
         >
           Create Reel
         </button>
+        {showCreateModal && (
+          <CreateReelModal
+            onClose={() => setShowCreateModal(false)}
+            onReelCreated={fetchReels}
+          />
+        )}
       </div>
     );
   }
@@ -147,6 +155,7 @@ const ReelItem = ({ reel, isActive, currentUserId, onNavigateToProfile, onNaviga
       <video
         ref={videoRef}
         src={mediaUrl(reel.videoUrl)}
+        poster={reel.thumbnailUrl ? mediaUrl(reel.thumbnailUrl) : undefined}
         className="h-full w-auto max-w-full object-contain cursor-pointer"
         loop
         muted={isMuted}

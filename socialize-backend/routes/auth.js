@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
-const { signupValidator, loginValidator } = require('../middleware/validators');
+const { signupValidator, loginValidator, changePasswordValidator } = require('../middleware/validators');
 const { authLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
@@ -231,6 +231,38 @@ router.put('/settings', authMiddleware, async (req, res) => {
   } catch (error) {
     console.error('Update settings error:', error);
     res.status(500).json({ message: 'Error updating settings' });
+  }
+});
+
+// Change password
+router.put('/password', authMiddleware, changePasswordValidator, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ message: 'New password must be different from current password' });
+    }
+
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Current password is incorrect' });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Password updated successfully'
+    });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({ message: 'Error updating password' });
   }
 });
 

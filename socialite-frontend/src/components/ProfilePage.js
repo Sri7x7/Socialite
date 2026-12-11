@@ -131,8 +131,8 @@ const ProfilePage = () => {
           {/* User Details */}
           <div className="flex-1 text-center sm:text-left space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-[#1A1A1A] dark:text-[#F0EDEA]">
-                {profileUser.username}
+              <h1 className="text-3xl font-serif italic text-[#1A1A1A] dark:text-[#F0EDEA]">
+                @{profileUser.username}
               </h1>
 
               <div className="flex items-center justify-center sm:justify-start gap-2">
@@ -140,13 +140,14 @@ const ProfilePage = () => {
                   <>
                     <button
                       onClick={() => navigate('/settings')}
-                      className="px-4 py-1.5 bg-[#F5F3F0] dark:bg-[#262626] hover:bg-[#E8E4DF] dark:hover:bg-[#333333] border border-[#E8E4DF] dark:border-[#383838] rounded-xl text-xs font-semibold text-[#1A1A1A] dark:text-[#F0EDEA] transition-colors"
+                      className="px-4 py-2 bg-[#F5F3F0] dark:bg-[#262626] hover:bg-[#E8E4DF] dark:hover:bg-[#333333] border border-[#E8E4DF] dark:border-[#383838] rounded-xl text-xs font-semibold text-[#1A1A1A] dark:text-[#F0EDEA] transition-colors min-h-[40px]"
                     >
                       Edit Profile
                     </button>
                     <button
                       onClick={() => navigate('/settings')}
-                      className="p-2 bg-[#F5F3F0] dark:bg-[#262626] hover:bg-[#E8E4DF] dark:hover:bg-[#333333] border border-[#E8E4DF] dark:border-[#383838] rounded-xl text-[#6B6560] dark:text-[#9B9590] transition-colors"
+                      aria-label="Settings"
+                      className="p-2 bg-[#F5F3F0] dark:bg-[#262626] hover:bg-[#E8E4DF] dark:hover:bg-[#333333] border border-[#E8E4DF] dark:border-[#383838] rounded-xl text-[#5C5752] dark:text-[#A8A29E] transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
                       title="Settings"
                     >
                       <Settings className="w-4 h-4" />
@@ -157,10 +158,10 @@ const ProfilePage = () => {
                     <button
                       onClick={handleFollowToggle}
                       disabled={followLoading}
-                      className={`px-5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 ${
+                      className={`px-5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 min-h-[40px] ${
                         isFollowing
                           ? 'bg-[#F5F3F0] dark:bg-[#262626] text-[#1A1A1A] dark:text-[#F0EDEA] border border-[#E8E4DF] dark:border-[#383838] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30'
-                          : 'bg-coral-500 hover:bg-coral-600 text-white'
+                          : 'bg-coral-600 hover:bg-coral-700 text-white'
                       }`}
                     >
                       {isFollowing ? (
@@ -270,6 +271,13 @@ const ProfilePage = () => {
           {posts.map((post) => (
             <div
               key={post._id}
+              onClick={() => navigate(`/post/${post._id}`)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') navigate(`/post/${post._id}`);
+              }}
+              aria-label={`View post ${post.caption ? post.caption.slice(0, 30) : ''}`}
               className="relative aspect-square rounded-xl overflow-hidden card-base group cursor-pointer"
             >
               {post.imageUrl ? (

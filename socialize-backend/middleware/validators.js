@@ -51,16 +51,43 @@ const loginValidator = [
 ];
 
 // Post Validators
+const isValidMediaPathOrUrl = (value) => {
+  if (!value) return true;
+  if (typeof value !== 'string') return false;
+  if (value.startsWith('/uploads/')) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const createPostValidator = [
   body('caption')
-    .optional()
+    .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 2200 })
     .withMessage('Caption cannot exceed 2200 characters'),
   body('imageUrl')
-    .optional()
-    .isURL()
+    .optional({ values: 'falsy' })
+    .custom(isValidMediaPathOrUrl)
     .withMessage('Please provide a valid image URL'),
+  body('location')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 120 })
+    .withMessage('Location cannot exceed 120 characters'),
+  validate
+];
+
+const changePasswordValidator = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required'),
+  body('newPassword')
+    .isLength({ min: 6 })
+    .withMessage('New password must be at least 6 characters'),
   validate
 ];
 
@@ -152,6 +179,7 @@ module.exports = {
   signupValidator,
   loginValidator,
   createPostValidator,
+  changePasswordValidator,
   commentValidator,
   updateProfileValidator,
   sendMessageValidator,

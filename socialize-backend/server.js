@@ -70,7 +70,10 @@ if (process.env.NODE_ENV === 'development') {
 app.use('/api', apiLimiter);
 
 // ===== STATIC FILES =====
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+  maxAge: '7d',
+  etag: true
+}));
 
 // ===== HEALTH CHECK =====
 app.get('/', (req, res) => {
